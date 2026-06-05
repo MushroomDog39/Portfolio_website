@@ -1,14 +1,42 @@
 # 何昕陽 Portfolio
 
-以 Vue + Vite 製作的繁體中文個人作品集網站，內容依 `code/design.md` 建置，涵蓋品牌設計、廣告設計、插畫、排版、攝影與網頁設計。
+以柔和敘事與清楚的視覺結構，整理我在品牌設計、廣告視覺、插畫、排版、攝影與網頁設計領域的作品。
 
-## 技術棧
+[瀏覽線上作品集](https://mushroomdog39.github.io/Portfolio_website/)
+
+## 作品內容
+
+網站收錄 2022 至 2026 年間的設計作品，並依類型提供分類瀏覽。其中三個精選專案設有完整專案頁：
+
+- **拖延地牢（Delay or Deliver Dungeon）**：以拖延心理為主題的專案企劃、插畫與網頁視覺。
+- **發囉蜜租車**：以旗津旅行體驗為核心的品牌識別與應用設計。
+- **白日夢書店**：從閱讀與想像出發的品牌企劃、標準字與視覺識別。
+
+其他作品包含廣告視覺、插畫練習、編輯排版、攝影系列與網頁設計。
+
+## 網站特色
+
+- 響應式版面，支援桌面、平板與行動裝置。
+- 作品分類篩選與精選專案導覽。
+- 獨立專案頁，呈現設計概念、角色、工具與作品細節。
+- 圖片燈箱，方便瀏覽系列作品與高畫質細節。
+- 依顯示情境載入不同尺寸的 WebP 圖片，兼顧畫質與效能。
+
+## 架構與製作方式
+
+網站使用 **Vue 3** 與 **TypeScript** 建立元件化介面，透過 **Vite** 進行開發與建置，並以自訂 CSS 完成版面、色彩與響應式設計。
+
+作品資料集中管理，首頁、作品分類與專案頁共用同一份內容結構。圖片使用 **Sharp** 產生多種尺寸的 WebP 資源，網站則依裝置與瀏覽情境載入合適版本。專案透過 **GitHub Actions** 自動建置並部署至 **GitHub Pages**。
+
+## 技術
 
 - Vue 3
-- Vite
 - TypeScript
-- 分層 CSS
-- GitHub Pages / GitHub Actions 部署準備
+- Vite
+- CSS
+- Sharp
+- GitHub Actions
+- GitHub Pages
 
 ## 本機啟動
 
@@ -17,37 +45,14 @@ npm install
 npm run dev
 ```
 
-## 建置與檢查
+建置與檢查：
 
 ```bash
-npm run lint
+npm test
 npm run typecheck
 npm run build
-npm run preview
 ```
 
-`npm run build` 會從本機保留的 `source-assets` 重新產生圖片並輸出 `dist`。`npm run build:ci` 使用已提交的最佳化圖片建置，不需要公開原始高畫質作品。兩者都會複製 `dist/index.html` 為 `dist/404.html`，讓 GitHub Pages 可支援 `/projects/...` 直接路由 fallback。
+## 著作權
 
-## GitHub Pages 部署
-
-1. 將專案推到 GitHub repository。
-2. 到 repository 的 Settings -> Pages。
-3. Source 選擇 GitHub Actions。
-4. 確認 `.github/workflows/deploy.yml` 已存在；workflow 已使用 `/Portfolio_website/` 作為 base path。
-5. 若 repository 更名，需同步更新 workflow 的 `VITE_BASE_PATH`：
-
-```bash
-VITE_BASE_PATH=/repository-name/ npm run build:ci
-```
-
-原始作品圖片與內部規劃文件會由 `.gitignore` 排除；GitHub 僅保留網站程式碼與實際部署使用的最佳化圖片。
-
-## 圖片處理紀錄
-
-原始作品圖片保留在 `source-assets/works`，不會直接發布到網站。`npm run dev` 與 `npm run build` 執行前會透過 Sharp 自動產生：
-
-- `640px` WebP：Works Index 系列縮圖與小尺寸裝置。
-- `1280px` WebP：首頁、專案頁與一般圖片展示。
-- `2400px` WebP：使用者開啟燈箱後才載入的高畫質圖片。
-
-可單獨執行 `npm run generate:images` 重新產生圖片。建置最後會執行資源驗證，確保 `dist` 不包含原始 JPG／PNG 作品圖。
+網站中的設計作品、圖片與文字內容著作權皆屬何昕陽所有。未經授權，請勿重製、修改或用於其他用途。
