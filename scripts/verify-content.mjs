@@ -6,6 +6,7 @@ const requiredFiles = [
   "index.html",
   "src/main.ts",
   "src/App.vue",
+  "src/components/ui/ThemeToggle.vue",
   "src/lib/paths.ts",
   "src/data/works.ts",
   "src/components/sections/Hero.vue",
@@ -102,6 +103,47 @@ if (exists("src/App.vue")) {
     if (!app.includes(section)) failures.push(`Homepage does not compose ${section}.`);
   }
   if (!app.includes("stripBasePath")) failures.push("App does not strip the deployment base path.");
+  if (!app.includes("ambient-background")) failures.push("App ambient gradient background is missing.");
+}
+
+if (exists("src/components/layout/Header.vue")) {
+  const header = read("src/components/layout/Header.vue");
+  if (!header.includes("ThemeToggle")) failures.push("Header theme toggle is missing.");
+}
+
+if (exists("src/components/ui/ThemeToggle.vue")) {
+  const themeToggle = read("src/components/ui/ThemeToggle.vue");
+  for (const token of [
+    "portfolio-theme",
+    "dataset.theme",
+    "aria-pressed",
+    "theme-toggle",
+    "theme-toggle-symbol",
+    "theme-toggle-mask-cutout",
+    "<mask",
+    'mask="url(#theme-toggle-moon-mask)"'
+  ]) {
+    if (!themeToggle.includes(token)) failures.push(`Theme toggle is missing: ${token}`);
+  }
+}
+
+if (exists("src/main.ts")) {
+  const main = read("src/main.ts");
+  if (!main.includes('document.documentElement.dataset.theme')) failures.push("Main does not initialize the theme before mount.");
+}
+
+if (exists("src/styles/global.css")) {
+  const styles = read("src/styles/global.css");
+  for (const token of [
+    '[data-theme="dark"]',
+    ".ambient-background",
+    "@keyframes ambientDrift",
+    ".theme-toggle",
+    ".theme-toggle-mask-cutout"
+  ]) {
+    if (!styles.includes(token)) failures.push(`Global theme styles are missing: ${token}`);
+  }
+  if (styles.includes(".theme-toggle-symbol::after")) failures.push("Theme toggle still uses the old pseudo-element moon cutout.");
 }
 
 if (exists("src/lib/paths.ts")) {
@@ -171,6 +213,7 @@ if (exists("index.html")) {
   ]) {
     if (!html.includes(token)) failures.push(`Missing SEO token: ${token}`);
   }
+  if (!html.includes('data-theme="light"')) failures.push("HTML does not default to light theme.");
 }
 
 if (exists("package.json")) {

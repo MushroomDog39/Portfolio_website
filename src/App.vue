@@ -16,6 +16,11 @@ const currentProject = computed(() => findProjectByPath(currentPath.value));
 </script>
 
 <template>
+  <div class="ambient-background" aria-hidden="true">
+    <span class="ambient-orb ambient-orb-sage"></span>
+    <span class="ambient-orb ambient-orb-lilac"></span>
+    <span class="ambient-orb ambient-orb-blush"></span>
+  </div>
   <Header />
   <ProjectPage v-if="currentProject" :project="currentProject" />
   <main v-else>
