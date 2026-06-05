@@ -88,6 +88,7 @@ try {
   });
 
   await page.goto(baseUrl, { waitUntil: "networkidle" });
+  check((await page.locator("html").getAttribute("data-theme")) === "light", "First visit does not default to light theme.");
   check((await page.title()).includes("何昕陽 Portfolio"), "Homepage title is missing portfolio text.");
   check(await page.locator("h1", { hasText: "何昕陽 Portfolio" }).isVisible(), "Hero heading is not visible.");
   check(await page.getByText("作品展示", { exact: true }).isVisible(), "Works Index heading was not updated.");
@@ -108,6 +109,48 @@ try {
     ),
     "Featured Project image backgrounds are not pure white."
   );
+  check(await page.locator(".ambient-background").isVisible(), "Ambient gradient background is not visible.");
+  const themeToggle = page.getByRole("button", { name: "切換至深色模式" });
+  check(await themeToggle.isVisible(), "Theme toggle is not visible.");
+  check((await themeToggle.getAttribute("aria-pressed")) === "false", "Theme toggle light state is incorrect.");
+  check((await themeToggle.locator("svg mask").count()) === 1, "Theme toggle SVG moon mask is missing.");
+  await themeToggle.focus();
+  await page.keyboard.press("Enter");
+  await page.waitForTimeout(950);
+  check((await page.locator("html").getAttribute("data-theme")) === "dark", "Theme toggle did not switch to dark mode.");
+  check((await page.getByRole("button", { name: "切換至淺色模式" }).getAttribute("aria-pressed")) === "true", "Theme toggle dark state is incorrect.");
+  const darkToggleState = await page.locator(".theme-toggle").evaluate((element) => {
+    const thumb = element.querySelector(".theme-toggle-thumb");
+    const symbol = element.querySelector(".theme-toggle-symbol");
+    const cutout = element.querySelector(".theme-toggle-mask-cutout");
+    const thumbMatrix = new DOMMatrixReadOnly(getComputedStyle(thumb).transform);
+    const symbolMatrix = new DOMMatrixReadOnly(getComputedStyle(symbol).transform);
+    const cutoutMatrix = new DOMMatrixReadOnly(getComputedStyle(cutout).transform);
+    return {
+      thumbX: thumbMatrix.e,
+      symbolAngle: Math.atan2(symbolMatrix.b, symbolMatrix.a) * (180 / Math.PI),
+      cutoutX: cutoutMatrix.e
+    };
+  });
+  check(Math.abs(darkToggleState.thumbX - 24) < 0.1, "Theme toggle thumb did not move 24px to the dark position.");
+  check(Math.abs(darkToggleState.symbolAngle - 35) < 0.2, "Theme toggle moon did not rotate to the 35deg final angle.");
+  check(Math.abs(darkToggleState.cutoutX - 17.5) < 0.1, "Theme toggle mask did not form the intended final crescent.");
+  check(
+    await page.locator(".featured-card figure").first().evaluate(
+      (element) => getComputedStyle(element).backgroundColor === "rgb(255, 255, 255)"
+    ),
+    "Featured Project image background changed in dark mode."
+  );
+  check(
+    await page.locator("body").evaluate(
+      (element) => getComputedStyle(element).backgroundColor === "rgb(23, 26, 23)"
+    ),
+    "Dark mode page background is incorrect after the theme transition."
+  );
+  await page.screenshot({ path: path.join(screenshotDir, "dark.png"), fullPage: false });
+  await page.reload({ waitUntil: "networkidle" });
+  check((await page.locator("html").getAttribute("data-theme")) === "dark", "Dark theme was not remembered after reload.");
+  await page.getByRole("button", { name: "切換至淺色模式" }).click();
 
   for (const category of [
     "Brand Design",
@@ -235,11 +278,36 @@ try {
     await page.screenshot({ path: path.join(screenshotDir, `${name}.png`), fullPage: false });
     const overflow = await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth + 1);
     check(!overflow, `${name} viewport has horizontal overflow.`);
+    check(await page.locator(".theme-toggle").isVisible(), `${name} theme toggle is not visible.`);
     await page.getByRole("button", { name: "放大UCC 廣告視覺一" }).click();
     check(await page.locator(".lightbox").isVisible(), `${name} lightbox did not open.`);
     check((await page.locator(".lightbox-nav svg").count()) === 2, `${name} lightbox SVG arrows are missing.`);
     await page.keyboard.press("Escape");
   }
+
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto(baseUrl, { waitUntil: "networkidle" });
+  check(
+    await page.locator(".ambient-background").evaluate(
+      (element) => getComputedStyle(element).animationDuration === "0.001s"
+    ),
+    "Ambient gradient motion is not disabled for reduced-motion users."
+  );
+  await page.getByRole("button", { name: "切換至深色模式" }).click();
+  const reducedMotionDurations = await page.locator(".theme-toggle").evaluate((element) => {
+    const thumb = element.querySelector(".theme-toggle-thumb");
+    const symbol = element.querySelector(".theme-toggle-symbol");
+    const cutout = element.querySelector(".theme-toggle-mask-cutout");
+    return [
+      getComputedStyle(thumb).transitionDuration,
+      getComputedStyle(symbol).transitionDuration,
+      getComputedStyle(cutout).transitionDuration
+    ];
+  });
+  check(
+    reducedMotionDurations.every((duration) => duration.split(", ").every((value) => value === "0.001s")),
+    "Theme toggle motion is not disabled for reduced-motion users."
+  );
 
   check(notFoundUrls.length === 0, `404 resources found: ${notFoundUrls.join(" | ")}`);
   check(consoleErrors.length === 0, `Console errors found: ${consoleErrors.join(" | ")}`);
