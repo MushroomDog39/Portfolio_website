@@ -1,0 +1,29 @@
+{
+  "name": "he-xinyang-portfolio",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "scripts": {
+    "generate:images": "node scripts/generate-images.mjs",
+    "predev": "npm run generate:images",
+    "dev": "vite",
+    "prebuild": "npm run generate:images",
+    "build": "tsc --noEmit && vite build && node scripts/copy-404.mjs && node scripts/verify-build-assets.mjs",
+    "build:ci": "tsc --noEmit && vite build && node scripts/copy-404.mjs && node scripts/verify-build-assets.mjs",
+    "preview": "vite preview --host 127.0.0.1",
+    "lint": "node scripts/verify-content.mjs",
+    "typecheck": "tsc --noEmit",
+    "qa:visual": "node scripts/visual-qa.mjs",
+    "test": "node scripts/verify-content.mjs"
+  },
+  "dependencies": {
+    "@vitejs/plugin-vue": "^5.2.4",
+    "typescript": "^5.8.3",
+    "vite": "^6.3.5",
+    "vue": "^3.5.16"
+  },
+  "devDependencies": {
+    "playwright": "^1.60.0",
+    "sharp": "^0.34.5"
+  }
+}

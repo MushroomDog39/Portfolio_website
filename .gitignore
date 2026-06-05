@@ -1,0 +1,11 @@
+node_modules/
+dist/
+source-assets/
+qa-screenshots/
+design.md
+prompt.md
+.env*
+*.log
+.DS_Store
+Thumbs.db
+
